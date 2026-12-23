@@ -22,17 +22,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     go('register.php');
 }
 page_start('Register'); ?>
-<div class="panel narrow">
-  <h1>Student registration</h1>
-  <form method="post"><?= csrf() ?>
-    <label class="form-label" for="name">Full name</label>
-    <input class="form-control mb-3" id="name" name="name" maxlength="100" required>
-    <label class="form-label" for="email">Email</label>
-    <input class="form-control mb-3" id="email" type="email" name="email" maxlength="150" required>
-    <label class="form-label" for="password">Password (at least 8 characters)</label>
-    <input class="form-control mb-3" id="password" type="password" name="password" minlength="8" maxlength="72" required>
-    <button class="btn btn-primary w-100">Create account</button>
-  </form>
-  <p class="mt-3 mb-0"><a href="index.php">Back to log in</a></p>
+<div class="auth-layout">
+  <section class="auth-story">
+    <p class="eyebrow">YOUR NEXT CHAPTER</p>
+    <h1>Stay in the loop. Focus on the work.</h1>
+    <p>Create your student account to follow every brief update and keep your assignment history close.</p>
+    <img src="assets/courses/hero-learning.jpg" alt="">
+  </section>
+  <section class="panel auth-card">
+    <p class="eyebrow">JOIN BRIEFLOCK</p>
+    <h2>Student registration</h2>
+    <p class="auth-subtitle">A few details and you’re ready to go.</p>
+    <form method="post"><?= csrf() ?>
+      <label class="form-label" for="name">Full name</label>
+      <input class="form-control mb-3" id="name" name="name" autocomplete="name" maxlength="100" required>
+      <label class="form-label" for="email">Email</label>
+      <input class="form-control mb-3" id="email" type="email" name="email" autocomplete="email" maxlength="150" required>
+      <label class="form-label" for="password">Password (at least 8 characters)</label>
+      <input class="form-control mb-3" id="password" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+      <button class="btn btn-primary w-100">Create account</button>
+    </form>
+    <p class="mt-3 mb-0"><a href="index.php">Back to log in</a></p>
+  </section>
 </div>
 <?php page_end();

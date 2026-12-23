@@ -36,7 +36,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     go('lecturer.php');
 }
 
-$courses = rows('SELECT * FROM courses WHERE lecturer_id = ? ORDER BY code', [$u['id']]);
+$courses = rows('SELECT c.id, c.code, c.title, c.cover_image, COUNT(a.id) AS assignment_count
+  FROM courses c LEFT JOIN assignments a ON a.course_id = c.id
+  WHERE c.lecturer_id = ? GROUP BY c.id ORDER BY c.code', [$u['id']]);
 $list = rows('SELECT a.id, a.title, a.due_date, c.code, v.version_no,
     (SELECT COUNT(*) FROM acknowledgements k WHERE k.version_id = v.id) AS acked
   FROM assignments a JOIN courses c ON c.id = a.course_id
@@ -46,7 +48,43 @@ $list = rows('SELECT a.id, a.title, a.due_date, c.code, v.version_no,
 $students = row("SELECT COUNT(*) AS n FROM users WHERE role = 'student'")['n'];
 
 page_start('Lecturer dashboard'); ?>
-<h1>Your assignments</h1>
+<section class="welcome-banner lecturer-banner">
+  <div class="welcome-copy">
+    <p class="eyebrow">LECTURER WORKSPACE</p>
+    <h1>Every brief, beautifully in sync.</h1>
+    <p>Publish updates once. Give every student the same clear starting point.</p>
+    <div class="welcome-stats">
+      <div><strong><?= count($courses) ?></strong><span>courses</span></div>
+      <div><strong><?= count($list) ?></strong><span>active briefs</span></div>
+      <div><strong><?= $students ?></strong><span>students</span></div>
+    </div>
+  </div>
+  <img class="welcome-art" src="assets/courses/hero-learning.jpg" alt="">
+</section>
+
+<section class="dashboard-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">YOUR TEACHING SPACE</p><h2>Course collection</h2></div>
+    <span class="section-note"><?= count($courses) ?> courses</span>
+  </div>
+  <div class="course-grid">
+    <?php foreach ($courses as $course): ?>
+    <article class="course-card">
+      <img src="<?= e($course['cover_image']) ?>" alt="" loading="lazy">
+      <div class="course-card-copy">
+        <span class="course-code"><?= e($course['code']) ?></span>
+        <h3><?= e($course['title']) ?></h3>
+        <p><?= $course['assignment_count'] ?> <?= $course['assignment_count'] == 1 ? 'brief' : 'briefs' ?></p>
+      </div>
+    </article>
+    <?php endforeach; ?>
+  </div>
+</section>
+
+<section class="dashboard-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">PUBLISHED WORK</p><h2>Your assignments</h2></div>
+  </div>
 <div class="panel table-responsive">
 <?php if (!$list): ?><p class="mb-0">No assignments yet. Create a course, then publish an assignment below.</p>
 <?php else: ?>
@@ -62,6 +100,8 @@ page_start('Lecturer dashboard'); ?>
 </table>
 <?php endif; ?>
 </div>
+</section>
+
 <div class="row g-4">
   <div class="col-lg-4"><div class="panel">
     <h2>New course</h2>
